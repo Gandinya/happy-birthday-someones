@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff5f6">
+  <meta name="description" content="Kejutan ulang tahun kecil yang dibuat dengan penuh sayang.">
+  <title>Untuk Hari Spesialmu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #62464d;
+      --muted: #97777e;
+      --pink: #d99aaa;
+      --pink-deep: #bd7c8d;
+      --pink-pale: #fff2f4;
+      --rose-gold: #c69583;
+      --white: rgba(255,255,255,.82);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; min-height: 100%; margin: 0; }
+    body {
+      min-height: 100dvh;
+      overflow: hidden;
+      color: var(--ink);
+      background: radial-gradient(ellipse at 50% 8%, #fff 0%, #fff7f8 42%, #f9e5e9 100%);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button { font: inherit; }
+    .screen {
+      position: fixed; inset: 0; display: grid; place-items: center;
+      min-height: 100dvh; padding: calc(14px + var(--safe-top)) 16px calc(14px + var(--safe-bottom));
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transition: opacity .75s ease, visibility .75s ease;
+    }
+    .screen.is-active { opacity: 1; visibility: visible; pointer-events: auto; }
+    .countdown-screen { overflow: hidden; }
+    .countdown-content {
+      width: min(100%, 440px); max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 28px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: clamp(10px, 2.1dvh, 18px); text-align: center; z-index: 1;
+    }
+    .eyebrow {
+      margin: 0; color: var(--pink-deep); font-size: 10px; font-weight: 700;
+      letter-spacing: .23em; text-transform: uppercase;
+    }
+    h1, h2 { font-family: "Playfair Display", Georgia, serif; font-weight: 600; }
+    .countdown-title { margin: 0; font-size: clamp(27px, 7.3vw, 37px); line-height: 1.12; }
+    .countdown-subtitle { margin: -5px 0 0; color: var(--muted); font-size: 12px; }
+    .timer {
+      width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    }
+    .time-box {
+      padding: 11px 4px 9px; border: 1px solid rgba(255,255,255,.9); border-radius: 16px;
+      background: rgba(255,255,255,.48); box-shadow: 0 8px 24px rgba(172,112,128,.09);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    }
+    .time-number { display: block; color: var(--pink-deep); font-size: clamp(22px, 6vw, 29px); line-height: 1.05; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .time-label { display: block; margin-top: 5px; color: var(--muted); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
+    .wait-note { max-width: 310px; margin: 0; color: #80666d; font-size: 12px; line-height: 1.65; }
+    .waiting-media {
+      position: relative; width: min(100%, 274px); aspect-ratio: 1 / 1; overflow: visible;
+      border: 7px solid rgba(255,255,255,.72); border-radius: 24px;
+      background: linear-gradient(145deg, #f5dce2, #fff9fa); box-shadow: 0 14px 35px rgba(158,97,113,.16);
+    }
+    .waiting-media video { display: block; width: 100%; height: 100%; border-radius: 17px; object-fit: cover; background: #f4e4e7; }
+    .media-note { position: absolute; inset: auto 7px 7px; padding: 6px 8px; border-radius: 10px; background: rgba(70,44,51,.42); color: white; font-size: 9px; pointer-events: none; }
+    .decoration { position: absolute; z-index: 2; object-fit: contain; pointer-events: none; user-select: none; }
+    .deco-ribbon { width: clamp(48px, 14vw, 75px); top: -24px; right: -15px; animation: float 4.8s ease-in-out infinite; }
+    .deco-flower { width: clamp(45px, 13vw, 68px); bottom: -19px; left: -22px; animation: sway 5s ease-in-out infinite; }
+    .deco-cat { width: clamp(42px, 12vw, 62px); bottom: -15px; right: 3px; animation: float 4.2s ease-in-out infinite reverse; }
+    .corner-deco { width: clamp(58px, 18vw, 92px); opacity: .75; }
+    .corner-one { top: calc(22px + var(--safe-top)); left: 8px; animation: float 5s ease-in-out infinite; }
+    .corner-two { top: calc(29px + var(--safe-top)); right: 8px; animation: sway 6s ease-in-out infinite; }
+    .corner-three { bottom: calc(20px + var(--safe-bottom)); left: 5px; animation: sway 5.5s ease-in-out infinite reverse; }
+    .corner-four { bottom: calc(17px + var(--safe-bottom)); right: 5px; animation: float 4.6s ease-in-out infinite; }
+    .preview-button {
+      position: fixed; z-index: 4; right: 12px; bottom: calc(10px + var(--safe-bottom));
+      border: 1px solid rgba(189,124,141,.3); border-radius: 999px; padding: 7px 10px;
+      color: #a17480; background: rgba(255,255,255,.58); font-size: 9px; letter-spacing: .03em;
+      opacity: .48; transition: opacity .2s ease, transform .2s ease;
+    }
+    .preview-button:active { opacity: 1; transform: scale(.97); }
+    .video-screen { padding: 0; background: #140e11; }
+    .main-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #140e11; }
+    .video-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,.23), transparent 23%, transparent 70%, rgba(0,0,0,.25)); }
+    .video-actions { position: absolute; z-index: 2; inset: calc(14px + var(--safe-top)) 14px auto; display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+    .video-button {
+      min-height: 38px; border: 1px solid rgba(255,255,255,.5); border-radius: 999px;
+      padding: 9px 13px; color: white; background: rgba(58,37,44,.42); backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px); font-size: 11px; font-weight: 600;
+    }
+    .video-button:active { transform: scale(.97); }
+    .skip-button { margin-left: auto; }
+    .wish-screen { overflow: hidden; }
+    .wish-card {
+      position: relative; width: min(100%, 470px); max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 26px);
+      overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+      padding: clamp(25px, 6vw, 36px) clamp(21px, 6vw, 32px) 22px;
+      border: 1px solid rgba(255,255,255,.92); border-radius: 28px;
+      background: rgba(255,255,255,.76); box-shadow: 0 18px 55px rgba(171,113,128,.17);
+      backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); text-align: center;
+      scrollbar-width: thin; scrollbar-color: #eccbd2 transparent;
+    }
+    .wish-card::before { content: ""; position: absolute; inset: 8px; border: 1px solid rgba(206,155,164,.28); border-radius: 21px; pointer-events: none; }
+    .wish-card .deco-gift { width: 57px; top: -8px; right: 4px; animation: float 4s ease-in-out infinite; }
+    .wish-card .deco-bloom { width: 52px; bottom: 78px; left: -8px; animation: sway 5s ease-in-out infinite; }
+    .wish-title { position: relative; margin: 3px 0 11px; color: #945f6d; font-size: clamp(27px, 7vw, 36px); line-height: 1.16; }
+    .wish-kicker { margin: 0 0 7px; color: var(--rose-gold); font-size: 10px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; }
+    .wish-rule { width: 43px; height: 1px; margin: 0 auto 15px; background: #d7a6a4; }
+    .wish-copy { position: relative; margin: 0; color: #70565e; font-size: clamp(12px, 3.2vw, 14px); line-height: 1.8; text-align: left; }
+    .wish-copy span { display: inline; opacity: 0; animation: reveal .7s ease forwards; }
+    .wish-copy.is-visible span { opacity: 1; }
+    .signoff { margin: 13px 0 18px; color: #b37886; font-family: "Playfair Display", Georgia, serif; font-size: 21px; font-style: italic; }
+    .replay-button {
+      position: relative; display: inline-flex; justify-content: center; align-items: center;
+      min-height: 44px; width: min(100%, 245px); padding: 11px 18px; border: 0; border-radius: 999px;
+      color: white; background: linear-gradient(135deg, #d49aa7, #bd7c8d); box-shadow: 0 8px 18px rgba(189,124,141,.25);
+      font-size: 12px; font-weight: 700; letter-spacing: .02em;
+    }
+    .replay-button:active { transform: scale(.98); }
+    .petals { position: fixed; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; }
+    .petal { position: absolute; top: -12vh; width: 9px; height: 13px; border-radius: 80% 15% 80% 20%; background: hsl(var(--hue), 48%, 79%); opacity: .72; animation: fall var(--duration) linear var(--delay) infinite; }
+    .petal:nth-child(3n) { width: 6px; height: 10px; opacity: .55; }
+    @keyframes float { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-9px) rotate(4deg); } }
+    @keyframes sway { 0%,100% { transform: rotate(-5deg) translateY(0); } 50% { transform: rotate(6deg) translateY(-4px); } }
+    @keyframes fall { to { transform: translate3d(var(--drift), 115dvh, 0) rotate(510deg); } }
+    @keyframes reveal { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-height: 700px) {
+      .countdown-content { gap: 9px; }
+      .waiting-media { width: min(62vw, 218px); }
+      .time-box { padding: 8px 3px 7px; }
+      .wait-note { font-size: 11px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section id="countdownScreen" class="screen countdown-screen is-active" aria-label="Hitung mundur ulang tahun">
+      <!-- Ganti src PNG dekorasi sudut ini dengan aset lokal pilihanmu. -->
+      <img class="decoration corner-deco corner-one" src="./assets/bunga-lucu.png" alt="" aria-hidden="true" onerror="this.hidden=true">
+      <!-- Ganti src PNG dekorasi sudut ini dengan aset lokal pilihanmu. -->
+      <img class="decoration corner-deco corner-two" src="./assets/pita-pink.png" alt="" aria-hidden="true" onerror="this.hidden=true">
+      <!-- Ganti src PNG dekorasi sudut ini dengan aset lokal pilihanmu. -->
+      <img class="decoration corner-deco corner-three" src="./assets/stiker-kucing.png" alt="" aria-hidden="true" onerror="this.hidden=true">
+      <!-- Ganti src PNG dekorasi sudut ini dengan aset lokal pilihanmu. -->
+      <img class="decoration corner-deco corner-four" src="./assets/bunga-lucu.png" alt="" aria-hidden="true" onerror="this.hidden=true">
+      <div class="countdown-content">
+        <p class="eyebrow">Ada hari istimewa yang menunggu</p>
+        <h1 class="countdown-title">Menuju hari spesialmu</h1>
+        <p class="countdown-subtitle">13 Desember 2026 · pukul 00.00</p>
+        <div class="timer" role="timer" aria-label="Hitung mundur">
+          <div class="time-box"><span class="time-number" id="days">00</span><span class="time-label">Hari</span></div>
+          <div class="time-box"><span class="time-number" id="hours">00</span><span class="time-label">Jam</span></div>
+          <div class="time-box"><span class="time-number" id="minutes">00</span><span class="time-label">Menit</span></div>
+          <div class="time-box"><span class="time-number" id="seconds">00</span><span class="time-label">Detik</span></div>
+        </div>
+        <p class="wait-note">Tunggu waktunya ya... sebentar lagi hari spesial kamu tiba, udah gak sabar banget!</p>
+        <div class="waiting-media">
+          <video id="waitingVideo" autoplay loop muted playsinline preload="metadata" poster="./assets/video-tunggu-poster.jpg">
+            <source src="./assets/video-tunggu.mp4" type="video/mp4">
+          </video>
+          <span class="media-note">Sambil menunggu, ada kejutan kecil untukmu</span>
+          <!-- Ganti src PNG pita ini dengan file lokal yang kamu siapkan. -->
+          <img class="decoration deco-ribbon" src="./assets/pita-pink.png" alt="" aria-hidden="true" onerror="this.hidden=true">
+          <!-- Ganti src PNG bunga ini dengan file lokal yang kamu siapkan. -->
+          <img class="decoration deco-flower" src="./assets/bunga-lucu.png" alt="" aria-hidden="true" onerror="this.hidden=true">
+          <!-- Ganti src PNG stiker ini dengan file lokal yang kamu siapkan. -->
+          <img class="decoration deco-cat" src="./assets/stiker-kucing.png" alt="" aria-hidden="true" onerror="this.hidden=true">
+        </div>
+      </div>
+      <button id="previewButton" class="preview-button" type="button" aria-label="Preview mode ulang tahun">Preview Mode 00:00</button>
+    </section>
+
+    <section id="videoScreen" class="screen video-screen" aria-label="Video kejutan ulang tahun">
+      <video id="mainVideo" class="main-video" playsinline webkit-playsinline preload="auto" poster="./assets/video-ultah-poster.jpg">
+        <source src="./assets/video-ultah.mp4" type="video/mp4">
+      </video>
+      <div class="video-shade"></div>
+      <div class="video-actions">
+        <button id="soundButton" class="video-button" type="button">Tap untuk Suara / Putar</button>
+        <button id="skipButton" class="video-button skip-button" type="button">Lewati / Lanjut</button>
+      </div>
+    </section>
+
+    <section id="wishScreen" class="screen wish-screen" aria-label="Ucapan ulang tahun">
+      <div class="petals" id="petals" aria-hidden="true"></div>
+      <article class="wish-card">
+        <!-- Ganti src PNG hadiah dengan aset lokal pilihanmu. -->
+        <img class="decoration deco-gift" src="./assets/kue-ulang-tahun.png" alt="" aria-hidden="true" onerror="this.hidden=true">
+        <!-- Ganti src PNG bunga dengan aset lokal pilihanmu. -->
+        <img class="decoration deco-bloom" src="./assets/bunga-lucu.png" alt="" aria-hidden="true" onerror="this.hidden=true">
+        <p class="wish-kicker">Untuk kamu, dengan penuh sayang</p>
+        <h2 class="wish-title">Selamat Ulang Tahun,<br>Sayang 🤍</h2>
+        <div class="wish-rule"></div>
+        <p class="wish-copy" id="wishCopy">Selamat bertambah usia untuk orang yang paling aku sayang. Di hari spesial kamu ini, aku berdoa semoga kamu selalu diberikan kesehatan yang melimpah, umur yang berkah, dan hati yang selalu dipenuhi rasa bahagia. Semoga semua langkah kamu ke depan selalu dimudahkan, segala impian dan hal baik yang lagi kamu perjuangkan satu per satu terwujud, dan semoga kamu selalu dikelilingi oleh hal-hal baik. Terima kasih sudah hadir dan jadi bagian paling indah di hidup aku. Semoga kita bisa terus bareng-bareng, saling dukung, dan ngerayain banyak ulang tahun berikutnya sama-sama. Love you always.</p>
+        <button id="replayButton" class="replay-button" type="button">Putar Ulang dari Awal</button>
+      </article>
+    </section>
+  </main>
+  <script>
+    (() => {
+      "use strict";
+      // Waktu lokal perangkat: 13 Desember 2026 pukul 00:00:00.
+      const birthday = new Date(2026, 11, 13, 0, 0, 0, 0);
+      const screens = {
+        countdown: document.getElementById("countdownScreen"),
+        video: document.getElementById("videoScreen"),
+        wish: document.getElementById("wishScreen")
+      };
+      const video = document.getElementById("mainVideo");
+      const soundButton = document.getElementById("soundButton");
+      const skipButton = document.getElementById("skipButton");
+      const previewButton = document.getElementById("previewButton");
+      const wishCopy = document.getElementById("wishCopy");
+      let transitionStarted = false;
+      let wordRevealTimer;
+
+      function showScreen(name) {
+        Object.entries(screens).forEach(([key, screen]) => {
+          screen.classList.toggle("is-active", key === name);
+        });
+      }
+      const pad = (value) => String(value).padStart(2, "0");
+
+      function updateCountdown() {
+        const remaining = birthday.getTime() - Date.now();
+        if (remaining <= 0) {
+          ["days", "hours", "minutes", "seconds"].forEach(id => document.getElementById(id).textContent = "00");
+          startBirthdayVideo();
+          return;
+        }
+        const totalSeconds = Math.floor(remaining / 1000);
+        document.getElementById("days").textContent = pad(Math.floor(totalSeconds / 86400));
+        document.getElementById("hours").textContent = pad(Math.floor((totalSeconds % 86400) / 3600));
+        document.getElementById("minutes").textContent = pad(Math.floor((totalSeconds % 3600) / 60));
+        document.getElementById("seconds").textContent = pad(totalSeconds % 60);
+      }
+
+      function startBirthdayVideo() {
+        if (transitionStarted) return;
+        transitionStarted = true;
+        showScreen("video");
+        video.pause();
+        video.currentTime = 0;
+        video.muted = true; // Muted autoplay is allowed by iOS Safari and Chrome Android.
+        soundButton.hidden = false;
+        soundButton.textContent = "Tap untuk Suara / Putar";
+        const attempt = video.play();
+        if (attempt && typeof attempt.catch === "function") {
+          attempt.catch(() => { soundButton.hidden = false; });
+        }
+      }
+
+      function showWishes() {
+        if (screens.wish.classList.contains("is-active")) return;
+        video.pause();
+        showScreen("wish");
+        revealWords();
+      }
+
+      function revealWords() {
+        window.clearInterval(wordRevealTimer);
+        const words = wishCopy.textContent.trim().split(/\s+/);
+        wishCopy.textContent = "";
+        wishCopy.classList.remove("is-visible");
+        const fragments = words.map((word, index) => {
+          const span = document.createElement("span");
+          span.textContent = word + (index === words.length - 1 ? "" : " ");
+          span.style.animationDelay = `${Math.min(index * 36, 1500)}ms`;
+          wishCopy.appendChild(span);
+          return span;
+        });
+        requestAnimationFrame(() => wishCopy.classList.add("is-visible"));
+        // Tunggu teks tampil sebelum tombol ulang terlihat/diaktifkan.
+        const replay = document.getElementById("replayButton");
+        replay.disabled = true;
+        replay.style.opacity = ".55";
+        wordRevealTimer = window.setTimeout(() => {
+          replay.disabled = false;
+          replay.style.opacity = "1";
+        }, Math.min(fragments.length * 36, 1500) + 800);
+      }
+
+      function createPetals() {
+        const holder = document.getElementById("petals");
+        holder.replaceChildren();
+        for (let i = 0; i < 18; i++) {
+          const petal = document.createElement("i");
+          petal.className = "petal";
+          petal.style.left = `${Math.random() * 100}%`;
+          petal.style.setProperty("--hue", `${338 + Math.round(Math.random() * 27)}`);
+          petal.style.setProperty("--duration", `${7 + Math.random() * 7}s`);
+          petal.style.setProperty("--delay", `${Math.random() * -12}s`);
+          petal.style.setProperty("--drift", `${Math.round(Math.random() * 90 - 45)}px`);
+          holder.appendChild(petal);
+        }
+      }
+
+      previewButton.addEventListener("click", startBirthdayVideo);
+      soundButton.addEventListener("click", async () => {
+        try {
+          video.muted = false;
+          video.volume = 1;
+          await video.play();
+          soundButton.textContent = "Suara Aktif";
+          window.setTimeout(() => { soundButton.hidden = true; }, 1500);
+        } catch (_) {
+          video.muted = true;
+          soundButton.textContent = "Tap untuk Memutar Video";
+          try { await video.play(); } catch (_) { /* User may need to tap once more. */ }
+        }
+      });
+      skipButton.addEventListener("click", showWishes);
+      video.addEventListener("ended", showWishes);
+      document.getElementById("replayButton").addEventListener("click", () => {
+        transitionStarted = false;
+        startBirthdayVideo();
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && !transitionStarted && Date.now() >= birthday.getTime()) startBirthdayVideo();
+        if (!document.hidden && !transitionStarted) updateCountdown();
+      });
+
+      createPetals();
+      updateCountdown();
+      window.setInterval(updateCountdown, 250);
+    })();
+  </script>
+</body>
+</html>
