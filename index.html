@@ -446,3 +446,18 @@
   })();
 </script>
 </script>
+
+<script>
+  (() => {
+      const audio = document.getElementById('backgroundMusic');
+      if (!audio) return;
+      audio.autoplay = true;
+      audio.loop = true;
+      audio.muted = false;
+      audio.volume = 0.35;
+      const resume = () => { audio.volume = 0.35; audio.play().catch(() => {}); };
+      ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(type => document.addEventListener(type, resume, { capture: true, passive: true }));
+      resume();
+  })();
+</script>
+</script>
