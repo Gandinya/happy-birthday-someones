@@ -388,3 +388,61 @@
   </script>
 </body>
 </html>
+
+<script>
+  (() => {
+      const countdown = document.getElementById('countdownScreen');
+      const videoScreen = document.getElementById('videoScreen');
+      const wishScreen = document.getElementById('wishScreen');
+      const video = document.getElementById('mainVideo');
+      const watch = document.getElementById('previewButton');
+      const skip = document.getElementById('skipButton');
+      const replay = document.getElementById('replayButton');
+      const music = document.getElementById('backgroundMusic');
+      const stages = ['./assets/video-highlight.mp4', './assets/video-ucapan.mp4'];
+      let stage = 0;
+      let active = false;
+      video.style.objectFit = 'contain';
+      if (skip) skip.hidden = true;
+      function playStage(index) {
+            stage = index;
+            video.src = stages[index];
+            video.load();
+            video.muted = true;
+            video.currentTime = 0;
+            video.play().catch(() => {});
+      }
+      function start() {
+            active = true;
+            music.pause();
+            countdown.classList.remove('is-active');
+            videoScreen.classList.add('is-active');
+            playStage(0);
+      }
+      watch.addEventListener('click', (event) => { event.stopImmediatePropagation(); start(); }, true);
+      video.addEventListener('ended', (event) => {
+            if (!active) return;
+            event.stopImmediatePropagation();
+            if (stage === 0) playStage(1);
+            else {
+                    active = false;
+                    videoScreen.classList.remove('is-active');
+                    wishScreen.classList.add('is-active');
+            }
+      }, true);
+      replay.addEventListener('click', (event) => { event.stopImmediatePropagation(); start(); }, true);
+      const home = document.createElement('button');
+      home.type = 'button';
+      home.className = 'replay-button';
+      home.textContent = 'Kembali ke Beranda';
+      home.addEventListener('click', () => {
+            video.pause();
+            active = false;
+            wishScreen.classList.remove('is-active');
+            countdown.classList.add('is-active');
+            watch.hidden = false;
+      });
+      replay.parentElement.appendChild(home);
+  })();
+</script>
+</script>
