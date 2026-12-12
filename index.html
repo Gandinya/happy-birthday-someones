@@ -88,7 +88,7 @@
     }
     .preview-button:active { opacity: 1; transform: scale(.97); }
     .video-screen { padding: 0; background: #140e11; }
-    .main-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #140e11; }
+    .main-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #140e11; }
     .video-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,.23), transparent 23%, transparent 70%, rgba(0,0,0,.25)); }
     .video-actions { position: absolute; z-index: 2; inset: calc(14px + var(--safe-top)) 14px auto; display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
     .video-button {
@@ -188,7 +188,6 @@
       <div class="video-shade"></div>
       <div class="video-actions">
         <button id="soundButton" class="video-button" type="button">Tap untuk Suara / Putar</button>
-        <button id="skipButton" class="video-button skip-button" type="button">Lewati / Lanjut</button>
       </div>
     </section>
 
@@ -203,7 +202,8 @@
         <h2 class="wish-title">Selamat Ulang Tahun,<br>Sayang ≡ƒñì</h2>
         <div class="wish-rule"></div>
         <p class="wish-copy" id="wishCopy">Selamat bertambah usia untuk orang yang paling aku sayang. Di hari spesial kamu ini, aku berdoa semoga kamu selalu diberikan kesehatan yang melimpah, umur yang berkah, dan hati yang selalu dipenuhi rasa bahagia. Semoga semua langkah kamu ke depan selalu dimudahkan, segala impian dan hal baik yang lagi kamu perjuangkan satu per satu terwujud, dan semoga kamu selalu dikelilingi oleh hal-hal baik. Terima kasih sudah hadir dan jadi bagian paling indah di hidup aku. Semoga kita bisa terus bareng-bareng, saling dukung, dan ngerayain banyak ulang tahun berikutnya sama-sama. Love you always.</p>
-        <button id="replayButton" class="replay-button" type="button">Putar Ulang dari Awal</button>
+        <button id="replayButton" class="replay-button" type="button">Putar Ulang Video dari Awal</button>
+        <button id="homeButton" class="replay-button" type="button">Kembali ke Beranda</button>
       </article>
     </section>
   </main>
@@ -221,14 +221,15 @@
         wish: document.getElementById("wishScreen")
       };
       const video = document.getElementById("mainVideo");
+      const videoSources = ["./assets/video-highlight.mp4", "./assets/video-ucapan.mp4"];
       const backgroundMusic = document.getElementById("backgroundMusic");
       const waitingMedia = document.querySelector(".waiting-media");
       const soundButton = document.getElementById("soundButton");
-      const skipButton = document.getElementById("skipButton");
       const previewButton = document.getElementById("previewButton");
       const wishCopy = document.getElementById("wishCopy");
       let transitionStarted = false;
       let musicStarted = false;
+      let currentVideoIndex = 0;
       let wordRevealTimer;
 
       function showScreen(name) {
@@ -275,6 +276,13 @@
         transitionStarted = true;
         stopBackgroundMusic();
         showScreen("video");
+        playVideoStage(0);
+      }
+
+      function playVideoStage(index) {
+        currentVideoIndex = index;
+        video.src = videoSources[index];
+        video.load();
         video.pause();
         video.currentTime = 0;
         video.muted = true; // Muted autoplay is allowed by iOS Safari and Chrome Android.
@@ -345,11 +353,22 @@
           try { await video.play(); } catch (_) { /* User may need to tap once more. */ }
         }
       });
-      skipButton.addEventListener("click", showWishes);
-      video.addEventListener("ended", showWishes);
+      video.addEventListener("ended", () => {
+        if (currentVideoIndex < videoSources.length - 1) {
+          playVideoStage(currentVideoIndex + 1);
+        } else {
+          showWishes();
+        }
+      });
       document.getElementById("replayButton").addEventListener("click", () => {
         transitionStarted = false;
         startBirthdayVideo();
+      });
+      document.getElementById("homeButton").addEventListener("click", () => {
+        video.pause();
+        transitionStarted = false;
+        showScreen("countdown");
+        updateCountdown();
       });
       document.addEventListener("visibilitychange", () => {
         if (!document.hidden && !transitionStarted) {
