@@ -157,7 +157,7 @@
       <div class="countdown-content">
         <p class="eyebrow">Ada hari istimewa yang menunggu</p>
         <h1 class="countdown-title">Menuju hari spesialmu</h1>
-        <p class="countdown-subtitle">13 Desember 2026 · pukul 00.00</p>
+        <p class="countdown-subtitle">13 Desember 2026 ┬╖ pukul 00.00</p>
         <div class="timer" role="timer" aria-label="Hitung mundur">
           <div class="time-box"><span class="time-number" id="days">00</span><span class="time-label">Hari</span></div>
           <div class="time-box"><span class="time-number" id="hours">00</span><span class="time-label">Jam</span></div>
@@ -178,7 +178,7 @@
           <img class="decoration deco-cat" src="./assets/stiker-kucing.png" alt="" aria-hidden="true" onerror="this.hidden=true">
         </div>
       </div>
-      <button id="previewButton" class="preview-button" type="button" aria-label="Preview mode ulang tahun">Preview Mode 00:00</button>
+      <button id="previewButton" class="preview-button" type="button" aria-label="Tonton video kejutan" hidden>Tonton Video</button>
     </section>
 
     <section id="videoScreen" class="screen video-screen" aria-label="Video kejutan ulang tahun">
@@ -200,13 +200,16 @@
         <!-- Ganti src PNG bunga dengan aset lokal pilihanmu. -->
         <img class="decoration deco-bloom" src="./assets/bunga-lucu.png" alt="" aria-hidden="true" onerror="this.hidden=true">
         <p class="wish-kicker">Untuk kamu, dengan penuh sayang</p>
-        <h2 class="wish-title">Selamat Ulang Tahun,<br>Sayang 🤍</h2>
+        <h2 class="wish-title">Selamat Ulang Tahun,<br>Sayang ≡ƒñì</h2>
         <div class="wish-rule"></div>
         <p class="wish-copy" id="wishCopy">Selamat bertambah usia untuk orang yang paling aku sayang. Di hari spesial kamu ini, aku berdoa semoga kamu selalu diberikan kesehatan yang melimpah, umur yang berkah, dan hati yang selalu dipenuhi rasa bahagia. Semoga semua langkah kamu ke depan selalu dimudahkan, segala impian dan hal baik yang lagi kamu perjuangkan satu per satu terwujud, dan semoga kamu selalu dikelilingi oleh hal-hal baik. Terima kasih sudah hadir dan jadi bagian paling indah di hidup aku. Semoga kita bisa terus bareng-bareng, saling dukung, dan ngerayain banyak ulang tahun berikutnya sama-sama. Love you always.</p>
         <button id="replayButton" class="replay-button" type="button">Putar Ulang dari Awal</button>
       </article>
     </section>
   </main>
+  <audio id="backgroundMusic" loop preload="auto">
+    <source src="./assets/serta-mulia.mp3" type="audio/mpeg">
+  </audio>
   <script>
     (() => {
       "use strict";
@@ -218,11 +221,14 @@
         wish: document.getElementById("wishScreen")
       };
       const video = document.getElementById("mainVideo");
+      const backgroundMusic = document.getElementById("backgroundMusic");
+      const waitingMedia = document.querySelector(".waiting-media");
       const soundButton = document.getElementById("soundButton");
       const skipButton = document.getElementById("skipButton");
       const previewButton = document.getElementById("previewButton");
       const wishCopy = document.getElementById("wishCopy");
       let transitionStarted = false;
+      let musicStarted = false;
       let wordRevealTimer;
 
       function showScreen(name) {
@@ -236,7 +242,8 @@
         const remaining = birthday.getTime() - Date.now();
         if (remaining <= 0) {
           ["days", "hours", "minutes", "seconds"].forEach(id => document.getElementById(id).textContent = "00");
-          startBirthdayVideo();
+          waitingMedia.hidden = true;
+          previewButton.hidden = false;
           return;
         }
         const totalSeconds = Math.floor(remaining / 1000);
@@ -246,9 +253,27 @@
         document.getElementById("seconds").textContent = pad(totalSeconds % 60);
       }
 
+      async function startBackgroundMusic() {
+        if (musicStarted || transitionStarted) return;
+        try {
+          backgroundMusic.volume = 0.35;
+          await backgroundMusic.play();
+          musicStarted = true;
+        } catch (_) {
+          // Autoplay policies may require the first tap on the page.
+        }
+      }
+
+      function stopBackgroundMusic() {
+        backgroundMusic.pause();
+        backgroundMusic.currentTime = 0;
+        musicStarted = false;
+      }
+
       function startBirthdayVideo() {
         if (transitionStarted) return;
         transitionStarted = true;
+        stopBackgroundMusic();
         showScreen("video");
         video.pause();
         video.currentTime = 0;
@@ -327,11 +352,17 @@
         startBirthdayVideo();
       });
       document.addEventListener("visibilitychange", () => {
-        if (!document.hidden && !transitionStarted && Date.now() >= birthday.getTime()) startBirthdayVideo();
-        if (!document.hidden && !transitionStarted) updateCountdown();
+        if (!document.hidden && !transitionStarted) {
+          void startBackgroundMusic();
+          updateCountdown();
+        }
       });
 
+      document.addEventListener("pointerdown", () => { void startBackgroundMusic(); }, { passive: true });
+      document.addEventListener("keydown", () => { void startBackgroundMusic(); }, { passive: true });
+
       createPetals();
+      void startBackgroundMusic();
       updateCountdown();
       window.setInterval(updateCountdown, 250);
     })();
